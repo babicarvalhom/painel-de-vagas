@@ -1,0 +1,27 @@
+{
+  "name": "painel-de-vagas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel pessoal de vagas e candidaturas no Cloudflare, com gerador de CV adaptado por IA (Claude).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "arquivo-unico": "esbuild src/index.js --bundle --format=esm --loader:.html=text --outfile=dist/worker.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2",
+    "wrangler": "^4.45.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "DB": {
+        "description": "Banco onde ficam as vagas e o seu currículo. É criado sozinho."
+      },
+      "ANTHROPIC_API_KEY": {
+        "description": "Chave da API do Claude, criada em [console.anthropic.com](https://console.anthropic.com). Usada só quando você importa o currículo ou gera um CV."
+      }
+    }
+  }
+}

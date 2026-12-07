@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "painel-de-vagas",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "painel-de-vagas" }
+  ],
+  "observability": { "enabled": true }
+}

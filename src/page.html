@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel de vagas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f5f6f8; --surface: #ffffff; --fg: #1b1d24; --muted: #5e6372; --line: #e1e3ea;
+  --accent: #3b3bb8; --accent-fg: #ffffff; --chip: #eceef3;
+  --st-gray: #e4e6ec;   --st-gray-fg: #3d4250;
+  --st-blue: #d9e6ff;   --st-blue-fg: #1d4296;
+  --st-purple: #e9ddff; --st-purple-fg: #5a2ea6;
+  --st-yellow: #fbefc4; --st-yellow-fg: #7a5a00;
+  --st-green: #d4f2dd;  --st-green-fg: #1d6b3a;
+  --st-red: #fddcdc;    --st-red-fg: #9b2424;
+  --st-orange: #ffe3cc; --st-orange-fg: #8f4300;
+  --fit-hi: #1d8a4e; --fit-mid: #c98a00; --fit-lo: #b4453a; --fit-none: #a3a8b5;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #121318; --surface: #1b1d24; --fg: #eceef4; --muted: #9a9fae; --line: #2c2f3a;
+  --accent: #8f8fff; --accent-fg: #121318; --chip: #262934;
+  --st-gray: #2d3039; --st-gray-fg: #c8ccd6;
+  --st-blue: #1d2c4f; --st-blue-fg: #a9c4ff;
+  --st-purple: #2e2350; --st-purple-fg: #cfb8ff;
+  --st-yellow: #3a3115; --st-yellow-fg: #f1d47a;
+  --st-green: #173927; --st-green-fg: #8fe0aa;
+  --st-red: #432022; --st-red-fg: #ffadad;
+  --st-orange: #40291a; --st-orange-fg: #ffbf8a;
+  --fit-hi: #3fbf77; --fit-mid: #e0a93a; --fit-lo: #e0705f; --fit-none: #5c6170;
+  color-scheme: dark;
+} }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.45; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 22px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 28px; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 4px 0 0; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.hbtns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sync { color: var(--muted); font-size: 12px; }
+.btn { font: inherit; font-weight: 600; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 7px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .chipf:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.stat b { display: block; font-family: var(--font-display); font-size: 26px; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+@media (max-width: 640px) { .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.filters { display: flex; flex-direction: column; gap: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chipf { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 5px 11px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.chipf .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.chipf[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chipf[aria-pressed="true"] .n { color: inherit; opacity: .7; }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg { display: inline-flex; background: var(--chip); border-radius: 10px; padding: 3px; gap: 2px; align-self: flex-start; max-width: 100%; overflow-x: auto; }
+.seg button { font: inherit; font-weight: 600; font-size: 14px; border: 0; background: transparent; color: var(--muted); border-radius: 8px; padding: 7px 14px; cursor: pointer; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+.seg button .n { font-weight: 500; font-variant-numeric: tabular-nums; opacity: .75; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.meta span.cat { color: var(--fg); font-weight: 600; }
+.tools input, .tools select { font: inherit; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+.tools input { flex: 1 1 220px; min-width: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+@media (max-width: 400px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card.closed { opacity: .72; }
+.top { display: flex; gap: 12px; align-items: flex-start; }
+.swatch { width: 52px; flex: none; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.swatch .c { height: 34px; background: var(--fit-none); }
+.swatch .t { font-family: var(--font-display); font-weight: 700; font-size: 15px; text-align: center; padding: 2px 0 0; font-variant-numeric: tabular-nums; }
+.swatch .l { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); text-align: center; padding-bottom: 3px; }
+.ttl { min-width: 0; flex: 1; }
+.company { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; overflow-wrap: anywhere; }
+.role { font-family: var(--font-display); font-size: 17px; font-weight: 600; margin: 2px 0 0; overflow-wrap: anywhere; text-wrap: balance; }
+.new { font-size: 11px; font-weight: 600; color: var(--accent); margin-left: 6px; text-transform: uppercase; letter-spacing: .06em; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.meta span { background: var(--chip); border-radius: 6px; padding: 2px 8px; font-size: 12px; color: var(--muted); }
+.obs { color: var(--fg); margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.obs.warn { color: var(--st-red-fg); }
+.status-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; margin-top: auto; }
+.stsel { font: inherit; font-weight: 600; font-size: 13px; border-radius: 999px; border: 0; padding: 6px 28px 6px 12px; cursor: pointer; appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 15px) 55%, calc(100% - 10px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+.date { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.actions .btn { padding: 5px 10px; font-size: 13px; }
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 32px 20px; text-align: center; color: var(--muted); }
+.empty strong { color: var(--fg); display: block; font-family: var(--font-display); font-size: 17px; margin-bottom: 4px; }
+dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); padding: 0; width: min(520px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(10, 12, 20, .45); }
+dialog form { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+dialog h2 { grid-column: 1 / -1; margin: 0; font-family: var(--font-display); font-size: 19px; }
+dialog label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; min-width: 0; }
+dialog label.full { grid-column: 1 / -1; }
+dialog input, dialog select, dialog textarea { font: inherit; font-size: 14px; font-weight: 400; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+dialog .row { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 480px) { dialog form { grid-template-columns: 1fr; } }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-weight: 500; z-index: 20; }
+#cvdlg { width: min(600px, calc(100vw - 32px)); }
+.cvbox { padding: 20px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 48px); overflow-y: auto; }
+.cvbox h2 { margin: 0; font-family: var(--font-display); font-size: 19px; }
+.cvbox .cvsub { color: var(--muted); margin: -6px 0 0; font-weight: 600; font-size: 13px; overflow-wrap: anywhere; }
+.cvbox label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.cvbox textarea { width: 100%; resize: vertical; font: inherit; font-size: 14px; font-weight: 400; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.cvbox .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
+.cvbox .note { color: var(--muted); font-size: 13px; margin: 0; }
+.cvstatus { font-size: 13px; font-weight: 600; margin: 0; min-height: 1.2em; }
+.cvstatus.err { color: var(--st-red-fg); }
+#cvPrev { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+#cvPrev h3 { font-family: var(--font-display); font-size: 14px; margin: 10px 0 4px; }
+#cvPrev h3:first-child { margin-top: 0; }
+#cvPrev p { margin: 0 0 8px; }
+#cvPrev .cvh { font-weight: 600; margin-bottom: 2px; }
+#cvPrev ul { margin: 0; padding-left: 18px; }
+.cvfoot { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; }
+@media (prefers-reduced-motion: no-preference) { .card { transition: opacity .2s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="titulo">Painel de vagas</h1>
+      <p class="sub" id="sub">Suas vagas e candidaturas num lugar só.</p>
+    </div>
+    <div class="hbtns">
+      <span class="sync" id="sync"></span>
+      <button class="btn" id="perfilBtn" type="button">Meu currículo</button>
+      <button class="btn primary" id="addBtn" type="button">+ Adicionar vaga</button>
+    </div>
+  </header>
+
+  <section class="summary" aria-label="Resumo">
+    <div class="stat"><b id="sTotal">–</b><span>Vagas no total</span></div>
+    <div class="stat"><b id="sTodo">–</b><span>A candidatar</span></div>
+    <div class="stat"><b id="sSent">–</b><span>Candidaturas enviadas</span></div>
+    <div class="stat"><b id="sAdv">–</b><span>Entrevista, teste ou oferta</span></div>
+  </section>
+
+  <section class="filters" aria-label="Filtros">
+    <div class="seg" id="cats" role="group" aria-label="Categoria"></div>
+    <div class="chips" id="chips"></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Buscar empresa, vaga ou observação" aria-label="Buscar">
+      <select id="sort" aria-label="Ordenar">
+        <option value="recentes">Mais recentes primeiro</option>
+        <option value="nota">Maior nota de fit</option>
+        <option value="empresa">Empresa (A–Z)</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <div class="empty" id="empty"><strong>Carregando vagas…</strong></div>
+</div>
+
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h2>Adicionar vaga</h2>
+    <label>Empresa<input id="fEmpresa" required></label>
+    <label>Vaga<input id="fVaga" required></label>
+    <label class="full">Link da vaga<input id="fLink" type="url" placeholder="https://"></label>
+    <label>Nível<input id="fNivel" placeholder="Sênior, Pleno…"></label>
+    <label>Tipo<input id="fTipo" placeholder="Tempo integral, Contrato…"></label>
+    <label>Categoria<select id="fCat"><option value="internacional">🌎 Internacional</option><option value="nacional">🇧🇷 Nacional</option></select></label>
+    <label>Fonte<input id="fFonte" placeholder="LinkedIn, Jobgether…"></label>
+    <label>Nota de fit (0–100)<input id="fNota" type="number" min="0" max="100"></label>
+    <label class="full">Status<select id="fStatus"></select></label>
+    <label class="full">Observações<textarea id="fObs" rows="3"></textarea></label>
+    <div class="row">
+      <button class="btn" type="button" id="cancelBtn">Cancelar</button>
+      <button class="btn primary" type="submit" id="saveBtn">Salvar vaga</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="cvdlg" aria-labelledby="cvTitulo">
+  <div class="cvbox">
+    <h2 id="cvTitulo">Gerar CV para esta vaga</h2>
+    <p class="cvsub" id="cvEmpresa"></p>
+    <label>Descrição da vaga (opcional, cole aqui para um CV mais certeiro)<textarea id="cvDesc" rows="5" placeholder="Cole o texto da vaga: responsabilidades, requisitos, ferramentas…"></textarea></label>
+    <div class="row">
+      <button class="btn primary" type="button" id="cvGerar">Adaptar CV à vaga</button>
+      <button class="btn" type="button" id="cvParar" hidden>Parar</button>
+    </div>
+    <p class="cvstatus" id="cvStatus" role="status"></p>
+    <p class="note" id="cvModo"></p>
+    <div id="cvPrev" hidden></div>
+    <div class="row">
+      <button class="btn" type="button" id="cvPt">Baixar PDF · Português</button>
+      <button class="btn" type="button" id="cvEn">Baixar PDF · Inglês (ATS)</button>
+    </div>
+    <div class="cvfoot">
+      <p class="note">Usa só fatos dos seus currículos: destaca e reordena, não inventa. E-mail, portfólio e LinkedIn saem clicáveis no PDF.</p>
+      <button class="btn" type="button" id="cvFechar">Fechar</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="pfdlg" aria-labelledby="pfTitulo">
+  <div class="cvbox">
+    <h2 id="pfTitulo">Meu currículo</h2>
+    <p class="note" id="pfInfo">Cole o texto do seu currículo. A IA organiza tudo em português e em inglês, sem inventar nada. Isso é feito uma vez e usado em todos os CVs adaptados.</p>
+    <div id="pfAtual" hidden></div>
+    <label>Currículo em português<textarea id="pfPt" rows="8" placeholder="Cole aqui o texto completo do seu currículo: nome, contatos, resumo, experiências, formação, idiomas…"></textarea></label>
+    <label>Currículo em inglês (opcional; se faltar, a IA traduz)<textarea id="pfEn" rows="5"></textarea></label>
+    <div class="row">
+      <button class="btn primary" type="button" id="pfImportar">Organizar com IA</button>
+    </div>
+    <p class="cvstatus" id="pfStatus" role="status"></p>
+    <div class="cvfoot">
+      <p class="note">Confira a prévia e baixe o PDF original abaixo para revisar. Se algo sair errado, cole de novo e organize outra vez.</p>
+      <div class="row"><button class="btn" type="button" id="pfBaixar" hidden>Baixar CV original (PT)</button><button class="btn" type="button" id="pfFechar">Fechar</button></div>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="/cv-core.js"></script>
+<script>
+const STATUSES = [
+  { label: "A candidatar", c: "gray" },
+  { label: "Precisa de vídeo", c: "orange" },
+  { label: "Candidatura enviada", c: "blue" },
+  { label: "Entrevista", c: "purple" },
+  { label: "Teste", c: "yellow" },
+  { label: "Oferta", c: "green" },
+  { label: "Recusada", c: "red" },
+  { label: "Vaga fechada", c: "gray" },
+  { label: "Desisti", c: "gray" },
+];
+const CLOSED = new Set(["Recusada", "Vaga fechada", "Desisti"]);
+const ADV = ["Entrevista", "Teste", "Oferta"];
+const CATS = [
+  { key: "todas", label: "Todas" },
+  { key: "internacional", label: "🌎 Internacionais" },
+  { key: "nacional", label: "🇧🇷 Nacionais" },
+];
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function load(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+let vagas = [], loaded = false, lastSync = null;
+let cat = load("pv-cat", "todas"), filtro = load("pv-filtro", "ativas");
+
+const colorOf = s => (STATUSES.find(x => x.label === s) || { c: "gray" }).c;
+const catOf = v => v.categoria || (String(v.origem || "").includes("nacional") ? "nacional" : "internacional");
+const base = () => cat === "todas" ? vagas : vagas.filter(v => catOf(v) === cat);
+const matchesFiltro = v => filtro === "todas" ? true : filtro === "ativas" ? !CLOSED.has(v.status) : v.status === filtro;
+const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch (e) { return null; } };
+const hoje = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const fmtData = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); return m ? m[3] + "/" + m[2] : s; };
+function fitColor(n) { if (n == null) return "var(--fit-none)"; if (n >= 75) return "var(--fit-hi)"; if (n >= 60) return "var(--fit-mid)"; return "var(--fit-lo)"; }
+
+let toastT;
+function toast(msg) {
+  let t = document.querySelector(".toast");
+  if (!t) { t = el("div", "toast"); t.setAttribute("role", "status"); document.body.append(t); }
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600);
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { "content-type": "application/json", ...(opts.headers || {}) }, credentials: "same-origin" });
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
+
+async function refresh() {
+  try {
+    const data = await api("/api/vagas");
+    vagas = data.vagas; loaded = true; lastSync = new Date();
+    render();
+  } catch (e) {
+    if (!loaded) { $("empty").hidden = false; $("empty").replaceChildren(el("strong", null, "Não deu para carregar as vagas"), document.createTextNode("Recarregue a página. Se continuar, a sessão de login pode ter expirado.")); }
+    $("sync").textContent = "sem conexão";
+  }
+}
+
+function renderCats() {
+  const box = $("cats"); box.replaceChildren();
+  CATS.forEach(c => {
+    const b = el("button"); b.type = "button";
+    b.setAttribute("aria-pressed", String(cat === c.key));
+    const n = c.key === "todas" ? vagas.length : vagas.filter(v => catOf(v) === c.key).length;
+    b.append(el("span", null, c.label), el("span", "n", loaded ? String(n) : ""));
+    b.onclick = () => { cat = c.key; save("pv-cat", c.key); render(); };
+    box.append(b);
+  });
+}
+
+function renderChips() {
+  const box = $("chips"); box.replaceChildren();
+  const count = f => base().filter(v => f === "todas" ? true : f === "ativas" ? !CLOSED.has(v.status) : v.status === f).length;
+  const mk = (key, label, c) => {
+    const b = el("button", "chipf"); b.type = "button";
+    b.setAttribute("aria-pressed", String(filtro === key));
+    if (c) { const d = el("span", "dot"); d.style.background = "var(--st-" + c + "-fg)"; b.append(d); }
+    b.append(el("span", null, label), el("span", "n", String(count(key))));
+    b.onclick = () => { filtro = key; save("pv-filtro", key); render(); };
+    box.append(b);
+  };
+  mk("ativas", "Em andamento"); mk("todas", "Todas");
+  STATUSES.forEach(s => mk(s.label, s.label, s.c));
+}
+
+function renderSummary() {
+  const n = s => base().filter(v => s.includes(v.status)).length;
+  $("sTotal").textContent = loaded ? base().length : "–";
+  $("sTodo").textContent = loaded ? n(["A candidatar"]) : "–";
+  $("sSent").textContent = loaded ? n(["Candidatura enviada"]) : "–";
+  $("sAdv").textContent = loaded ? n(ADV) : "–";
+  if (lastSync) $("sync").textContent = "atualizado às " + lastSync.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+
+function card(v) {
+  const c = el("article", "card" + (CLOSED.has(v.status) ? " closed" : ""));
+  const top = el("div", "top");
+  const sw = el("div", "swatch"); sw.title = "Nota de fit com o seu perfil";
+  const nota = typeof v.nota === "number" ? v.nota : null;
+  const cc = el("div", "c"); cc.style.background = fitColor(nota);
+  sw.append(cc, el("div", "t", nota == null ? "—" : String(nota)), el("div", "l", "fit"));
+  const ttl = el("div", "ttl");
+  const comp = el("div", "company", v.empresa || "Empresa não informada");
+  const recente = v.adicionadaEm && (Date.now() - Date.parse(v.adicionadaEm) < 36 * 3600 * 1000);
+  if (recente) comp.append(el("span", "new", "nova"));
+  ttl.append(comp, el("h3", "role", v.vaga || "Vaga"));
+  top.append(sw, ttl); c.append(top);
+
+  const meta = el("div", "meta");
+  meta.append(el("span", "cat", catOf(v) === "nacional" ? "🇧🇷 Nacional" : "🌎 Internacional"));
+  [v.nivel, v.tipo, v.fonte].filter(Boolean).forEach(t => meta.append(el("span", null, t)));
+  c.append(meta);
+  if (v.obs) c.append(el("p", "obs" + (/^ATENÇÃO/i.test(v.obs) ? " warn" : ""), v.obs));
+
+  const row = el("div", "status-row");
+  const sel = el("select", "stsel"); sel.setAttribute("aria-label", "Status da vaga");
+  STATUSES.forEach(s => { const o = el("option", null, s.label); o.value = s.label; if (s.label === v.status) o.selected = true; sel.append(o); });
+  if (v.status && !STATUSES.some(s => s.label === v.status)) { const o = el("option", null, v.status); o.value = v.status; o.selected = true; sel.append(o); }
+  const col = colorOf(v.status);
+  sel.style.background = "var(--st-" + col + ")"; sel.style.color = "var(--st-" + col + "-fg)";
+  sel.onchange = () => setStatus(v, sel.value);
+  row.append(sel);
+  if (v.dataCandidatura) row.append(el("span", "date", "Enviada em " + fmtData(v.dataCandidatura)));
+
+  const act = el("div", "actions");
+  if (!CLOSED.has(v.status) && v.status !== "Candidatura enviada" && !ADV.includes(v.status)) {
+    const b = el("button", "btn", "Aplicada"); b.type = "button"; b.title = "Marcar como Candidatura enviada";
+    b.onclick = () => setStatus(v, "Candidatura enviada"); act.append(b);
+  }
+  if (v.status !== "Vaga fechada") {
+    const b = el("button", "btn", "Fechada"); b.type = "button"; b.title = "Marcar como Vaga fechada";
+    b.onclick = () => setStatus(v, "Vaga fechada"); act.append(b);
+  }
+  const cvb = el("button", "btn", v.cv ? "CV ✓" : "Gerar CV"); cvb.type = "button"; cvb.title = "Gerar currículo para esta vaga, em português e em inglês (ATS)";
+  cvb.onclick = () => openCv(v); act.append(cvb);
+  const url = safeUrl(v.link);
+  if (url) { const a = el("a", "btn primary", "Abrir vaga ↗"); a.href = url; a.target = "_blank"; a.rel = "noopener"; act.append(a); }
+  row.append(act); c.append(row);
+  return c;
+}
+
+function render() {
+  renderCats(); renderSummary(); renderChips();
+  const q = $("q").value.trim().toLowerCase();
+  const sort = $("sort").value;
+  let list = base().filter(matchesFiltro).filter(v => !q || [v.empresa, v.vaga, v.obs, v.fonte, v.nivel].some(t => (t || "").toLowerCase().includes(q)));
+  list.sort((a, b) => {
+    if (sort === "nota") return (b.nota ?? -1) - (a.nota ?? -1);
+    if (sort === "empresa") return (a.empresa || "").localeCompare(b.empresa || "", "pt-BR");
+    return (b.ordem || 0) - (a.ordem || 0);
+  });
+  $("grid").replaceChildren(...list.map(card));
+  const e = $("empty");
+  if (!loaded) { e.hidden = false; return; }
+  if (!list.length) {
+    e.hidden = false;
+    e.replaceChildren(el("strong", null, vagas.length ? "Nenhuma vaga neste filtro" : "Nenhuma vaga ainda"),
+      document.createTextNode(vagas.length ? "Troque o filtro ou limpe a busca para ver as outras vagas." : "A busca automática das 10h e 14h coloca as vagas novas aqui."));
+  } else e.hidden = true;
+}
+
+async function setStatus(v, status) {
+  if (status === v.status) return;
+  const patch = { status };
+  if (status === "Candidatura enviada" && !v.dataCandidatura) patch.dataCandidatura = hoje();
+  const antes = { ...v };
+  Object.assign(v, patch); render();
+  try { await api("/api/vagas/" + encodeURIComponent(v.id), { method: "PATCH", body: JSON.stringify(patch) }); toast((v.empresa || "Vaga") + ": " + status); }
+  catch (e) { Object.assign(v, antes); render(); toast("Não deu para salvar. Tente de novo."); }
+}
+
+$("q").addEventListener("input", render);
+$("sort").addEventListener("change", render);
+STATUSES.forEach(s => { const o = el("option", null, s.label); o.value = s.label; $("fStatus").append(o); });
+$("addBtn").onclick = () => { $("form").reset(); if (cat !== "todas") $("fCat").value = cat; $("dlg").showModal(); };
+$("cancelBtn").onclick = () => $("dlg").close();
+$("form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const notaRaw = $("fNota").value;
+  const data = {
+    empresa: $("fEmpresa").value.trim(), vaga: $("fVaga").value.trim(), link: $("fLink").value.trim() || null,
+    nivel: $("fNivel").value.trim() || null, tipo: $("fTipo").value.trim() || null, fonte: $("fFonte").value.trim() || null,
+    nota: notaRaw === "" ? null : Math.max(0, Math.min(100, Math.round(Number(notaRaw)))),
+    status: $("fStatus").value, obs: $("fObs").value.trim() || null,
+    dataCandidatura: $("fStatus").value === "Candidatura enviada" ? hoje() : null,
+    categoria: $("fCat").value,
+  };
+  $("saveBtn").disabled = true;
+  try { await api("/api/vagas", { method: "POST", body: JSON.stringify(data) }); $("dlg").close(); toast("Vaga adicionada"); refresh(); }
+  catch (e) { toast("Não deu para salvar a vaga."); }
+  finally { $("saveBtn").disabled = false; }
+});
+
+
+render();
+refresh();
+setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+</script>
+<script src="/app-cv.js"></script>
+</body>
+</html>
