@@ -2,8 +2,10 @@
 
 Um painel pessoal para organizar a sua busca de emprego. Ele roda de graça no Cloudflare e gera currículos adaptados a cada vaga com o Claude.
 
-- Lista de vagas com status: a candidatar, candidatura enviada, entrevista, teste, oferta e outros
-- Filtros, busca, nota de fit e alertas por vaga
+- **Home**: resumo do dia, vagas novas da busca para aceitar ou descartar, as melhores para se candidatar e o que pede acompanhamento
+- **Funil**: as vagas por etapa (triagem, enviadas, em processo, oferta), com as arquivadas separadas
+- **Todas as vagas**: lista completa com filtros, busca, nota de fit e alertas
+- **Meu currículo**: o seu currículo editável no próprio painel, em português e em inglês, com preenchimento por IA a partir de um PDF ou Word
 - **Gerador de CV**: adapta o seu currículo a cada vaga, em português e em inglês (formato ATS), sem inventar nada, e baixa em PDF
 - Opcional: vagas novas chegando sozinhas todos os dias, com uma tarefa agendada no Claude
 
@@ -21,7 +23,7 @@ Cada pessoa instala a própria cópia, com o próprio banco de dados e a própri
 | Chave da [API do Claude](https://console.anthropic.com) | Importar o seu currículo e gerar CVs adaptados | Paga por uso, só quando você gera |
 | Conta no GitHub | Só para a instalação pelo botão (opção A) | Grátis |
 
-Sem a chave do Claude, o painel de vagas funciona normalmente. Só o currículo e os CVs ficam desligados.
+Sem a chave do Claude, o painel de vagas funciona normalmente, e você pode editar o currículo à mão. Só o preenchimento por IA e os CVs adaptados ficam desligados.
 
 ---
 
@@ -51,7 +53,7 @@ As tabelas são criadas sozinhas na primeira vez que você abre o painel.
 2. Ainda em **Billing**, defina um **limite de gasto mensal**. US$ 5 a 10 por mês costumam sobrar para uso pessoal.
 3. No Worker, vá em **Settings → Variables and Secrets → Add**. Escolha o tipo **Secret**, coloque o nome `ANTHROPIC_API_KEY` e cole a chave no valor. Depois clique em **Deploy**.
 
-Só há cobrança quando você clica em **Organizar com IA** ou em **Adaptar CV à vaga**. Abrir o painel e baixar PDFs não custa nada.
+Só há cobrança quando você clica em **Preencher com IA**, em traduzir o currículo ou em **Adaptar CV à vaga**. Abrir o painel e baixar PDFs não custa nada.
 
 ---
 
@@ -83,11 +85,11 @@ Se você já tem um domínio no Cloudflare (ex.: `seunome.com`):
 
 ## 5. Primeiro uso
 
-1. Abra o painel e clique em **Cadastrar currículo**.
-2. Cole o texto do seu currículo em português. A versão em inglês é opcional: se você não colar, a IA traduz.
-3. Clique em **Organizar com IA**. Em cerca de 1 minuto ele aparece organizado. Baixe o **CV original** para revisar. Se algo estiver errado, ajuste o texto e organize de novo.
-4. Adicione vagas pelo botão **+ Adicionar vaga**.
-5. Em cada vaga, **Gerar CV** abre o gerador. Colar a descrição da vaga deixa o CV mais certeiro.
+1. Abra o painel e vá em **Meu currículo**. Ele começa com um currículo de exemplo.
+2. Envie o seu currículo (PDF, Word ou texto) e clique em **Preencher com IA**. Em cerca de 1 minuto os campos aparecem preenchidos, em português e em inglês. Se não gostar, use **Desfazer o preenchimento**.
+3. Revise e ajuste o que quiser direto nos campos. Tudo é salvo automaticamente.
+4. Adicione vagas pelo botão **Adicionar vaga**.
+5. Em cada vaga, **Gerar CV para esta vaga** abre o gerador. Colar a descrição da vaga deixa o CV mais certeiro.
 
 ---
 
@@ -138,6 +140,8 @@ Você também pode mandar links de vagas numa conversa com o Claude e pedir: *"a
 | `dataCandidatura` | AAAA-MM-DD, preenchida quando você marca como enviada |
 | `adicionadaEm`, `atualizadaEm`, `ordem`, `origem` | Datas, ordenação (ms) e origem (`manual`, `busca`…) |
 | `cv` | CV adaptado gerado pelo painel (JSON) |
+| `vista` | 1 quando você já viu a vaga nova na Home |
+| `statusAnterior` | Etapa em que a vaga estava antes de ser arquivada |
 
 ---
 
@@ -152,6 +156,8 @@ Os seus dados ficam só na sua conta do Cloudflare. O texto do currículo e a va
 
 ## Atualizar para uma versão nova
 
+As suas vagas e o seu currículo continuam no banco: ao abrir a versão nova, o painel cria sozinho as colunas que faltam e traz o currículo salvo na versão anterior para a tela **Meu currículo**.
+
 - **Opção A:** o botão cria uma cópia própria do projeto no seu GitHub. Para atualizar, copie para lá os arquivos da pasta `src/` deste repositório. O Cloudflare publica a versão nova sozinho a cada mudança.
 - **Opção B:** cole o novo `dist/worker.js` em **Edit code** e clique em **Deploy**. As suas vagas e o seu currículo continuam lá.
 
@@ -164,7 +170,7 @@ npm run deploy            # publica
 npm run arquivo-unico     # gera dist/worker.js para a opção B
 ```
 
-Arquivos principais: `src/index.js` (Worker e API), `src/page.html` (página), `src/client-cv.js` (currículo e CV no navegador) e `src/cv.js` (prompts, validação e PDF).
+Arquivos principais: `src/index.js` (Worker, API e prompts da IA), `src/page.html` (página e telas) e `src/cv-core.js` (currículo de exemplo, adaptação e PDF, usado no Worker e no navegador).
 
 ---
 
